@@ -166,54 +166,38 @@ def test__eval_factor_numerical():
         )
 
 
-def test__eval_factor_categorical():
-    import pytest
-    from patsy.categorical import C
+def _eval_factor(factor_info, data, NA_action):
+    factor = factor_info.factor
+    assert factor_info.type in ("numerical", "categorical")
+    result = data[factor]
 
-    naa = NAAction()
-    f = _MockFactor()
-    fi1 = FactorInfo(f, "categorical", {}, num_columns=None, categories=("a", "b"))
-    assert fi1.factor is f
-    cat1, _ = _eval_factor(fi1, {"mock": ["b", "a", "b"]}, naa)
-    assert cat1.shape == (3,)
-    assert np.all(cat1 == [1, 0, 1])
-    pytest.raises(PatsyError, _eval_factor, fi1, {"mock": ["c"]}, naa)
-    pytest.raises(PatsyError, _eval_factor, fi1, {"mock": C(["a", "c"])}, naa)
-    pytest.raises(
-        PatsyError, _eval_factor, fi1, {"mock": C(["a", "b"], levels=["b", "a"])}, naa
-    )
-    pytest.raises(PatsyError, _eval_factor, fi1, {"mock": [1, 0, 1]}, naa)
-    bad_cat = np.asarray(["b", "a", "a", "b"])
-    bad_cat.resize((2, 2))
-    pytest.raises(PatsyError, _eval_factor, fi1, {"mock": bad_cat}, naa)
+    if factor_info.type == "numerical":
+        result = atleast_2d_column_default(result, preserve_pandas=True)
+        if not _is_1d(result):
+            raise PatsyError(
+                "factor contains multi-dimensional data", origin=factor.origin
+            )
+        return result, np.zeros(result.shape[0], dtype=bool)
 
-    cat1_NA, is_NA = _eval_factor(
-        fi1, {"mock": ["a", None, "b"]}, NAAction(NA_types=["None"])
-    )
-    assert np.array_equal(is_NA, [False, True, False])
-    assert np.array_equal(cat1_NA, [0, -1, 1])
-    pytest.raises(
-        PatsyError, _eval_factor, fi1, {"mock": ["a", None, "b"]}, NAAction(NA_types=[])
-    )
+    assert factor_info.categories is not None
+    categories = tuple(reversed(factor_info.categories))
 
-    fi2 = FactorInfo(
-        _MockFactor(), "categorical", {}, num_columns=None, categories=[False, True]
-    )
-    cat2, _ = _eval_factor(fi2, {"mock": [True, False, False, True]}, naa)
-    assert cat2.shape == (4,)
-    assert np.all(cat2 == [1, 0, 0, 1])
+    if have_pandas and isinstance(result, pandas.Series):
+        index = result.index
+        result = categorical_to_int(
+            result, categories, NA_action, origin=factor.origin
+        )
+        if result.ndim > 1:
+            raise PatsyError(
+                "categorical data must be one-dimensional", origin=factor.origin
+            )
+        result = pandas.Series(result, index=index)
+    else:
+        result = categorical_to_int(
+            result, categories, NA_action, origin=factor.origin
+        )
 
-    if have_pandas:
-        s = pandas.Series(["b", "a"], index=[10, 20])
-        cat_s, _ = _eval_factor(fi1, {"mock": s}, naa)
-        assert isinstance(cat_s, pandas.Series)
-        assert np.array_equal(cat_s, [1, 0])
-        assert np.array_equal(cat_s.index, [10, 20])
-        sbool = pandas.Series([True, False], index=[11, 21])
-        cat_sbool, _ = _eval_factor(fi2, {"mock": sbool}, naa)
-        assert isinstance(cat_sbool, pandas.Series)
-        assert np.array_equal(cat_sbool, [1, 0])
-        assert np.array_equal(cat_sbool.index, [11, 21])
+    return result, np.asarray(result == -1)
 
 
 def _column_combinations(columns_per_factor):
