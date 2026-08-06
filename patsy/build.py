@@ -516,13 +516,12 @@ def test__examine_factor_types():
 
     class MockFactor(object):
         def __init__(self):
-            # You should check this using 'is', not '=='
             from patsy.origin import Origin
 
             self.origin = Origin("MOCK", 1, 2)
 
         def eval(self, state, data):
-            return state[data]
+            return state.get(data, 0)
 
         def name(self):
             return "MOCK MOCK"
