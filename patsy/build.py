@@ -801,11 +801,6 @@ def _build_design_matrix(design_info, factor_info_to_values, dtype):
     need_reshape = False
     num_rows = None
     for factor_info, value in factor_info_to_values.items():
-        # It's possible that the same factor appears in multiple different
-        # FactorInfo objects (e.g. if someone is simultaneously building two
-        # DesignInfo objects that started out as part of different
-        # formulas). Skip any factor_info that is not our expected
-        # factor_info.
         if design_info.factor_infos.get(factor_info.factor) is not factor_info:
             continue
         factor_to_values[factor_info.factor] = value
@@ -814,10 +809,7 @@ def _build_design_matrix(design_info, factor_info_to_values, dtype):
         else:
             num_rows = value.shape[0]
     if num_rows is None:
-        # We have no dependence on the data -- e.g. an empty termlist, or
-        # only an intercept term.
         num_rows = 1
-        need_reshape = True
     shape = (num_rows, len(design_info.column_names))
     m = DesignMatrix(np.empty(shape, dtype=dtype), design_info)
     start_column = 0
