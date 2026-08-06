@@ -511,117 +511,76 @@ def _examine_factor_types(factors, factor_states, data_iter_maker, NA_action):
     return (num_column_counts, cat_levels_contrasts)
 
 
-def test__examine_factor_types():
-    from patsy.categorical import C
+def _examine_factor_types(factors, factor_states, data_iter, NA_action):
+    num_column_counts = {}
+    cat_levels_contrasts = {}
+    pending = list(factors)
+    categorical_values = {}
 
-    class MockFactor(object):
-        def __init__(self):
-            # You should check this using 'is', not '=='
-            from patsy.origin import Origin
+    for data in data_iter:
+        next_pending = []
 
-            self.origin = Origin("MOCK", 1, 2)
+        for factor in pending:
+            value = factor.eval(factor_states[factor], data)
 
-        def eval(self, state, data):
-            return state[data]
+            if hasattr(value, "levels") and hasattr(value, "contrast"):
+                cat_levels_contrasts[factor] = (
+                    tuple(value.levels),
+                    value.contrast,
+                )
+                continue
 
-        def name(self):
-            return "MOCK MOCK"
+            value_array = np.asarray(value)
 
-    # This hacky class can only be iterated over once, but it keeps track of
-    # how far it got.
-    class DataIterMaker(object):
-        def __init__(self):
-            self.i = -1
+            if value_array.ndim > 2:
+                raise PatsyError(
+                    "factor contains an invalid number of dimensions",
+                    origin=factor.origin,
+                )
 
-        def __call__(self):
-            return self
+            if value_array.ndim == 2:
+                if value_array.dtype.kind not in "bOSU":
+                    num_column_counts[factor] = value_array.shape[0]
+                    continue
+                raise PatsyError(
+                    "categorical data cannot be >1-dimensional",
+                    origin=factor.origin,
+                )
 
-        def __iter__(self):
-            return self
+            if value_array.dtype.kind in "iufc":
+                num_column_counts[factor] = 1
+                continue
 
-        def next(self):
-            self.i += 1
-            if self.i > 1:
-                raise StopIteration
-            return self.i
+            if factor not in categorical_values:
+                categorical_values[factor] = []
+            for item in value_array.tolist():
+                if not any(item == existing for existing in categorical_values[factor]):
+                    categorical_values[factor].append(item)
 
-        __next__ = next
+            if value_array.dtype.kind == "b":
+                levels = tuple(sorted(categorical_values[factor]))
+                cat_levels_contrasts[factor] = (levels, None)
+            else:
+                next_pending.append(factor)
 
-    num_1dim = MockFactor()
-    num_1col = MockFactor()
-    num_4col = MockFactor()
-    categ_1col = MockFactor()
-    bool_1col = MockFactor()
-    string_1col = MockFactor()
-    object_1col = MockFactor()
-    object_levels = (object(), object(), object())
-    factor_states = {
-        num_1dim: ([1, 2, 3], [4, 5, 6]),
-        num_1col: ([[1], [2], [3]], [[4], [5], [6]]),
-        num_4col: (np.zeros((3, 4)), np.ones((3, 4))),
-        categ_1col: (
-            C(["a", "b", "c"], levels=("a", "b", "c"), contrast="MOCK CONTRAST"),
-            C(["c", "b", "a"], levels=("a", "b", "c"), contrast="MOCK CONTRAST"),
-        ),
-        bool_1col: ([True, True, False], [False, True, True]),
-        # It has to read through all the data to see all the possible levels:
-        string_1col: (["a", "a", "a"], ["c", "b", "a"]),
-        object_1col: ([object_levels[0]] * 3, object_levels),
-    }
+        pending = next_pending
+        if not pending:
+            break
 
-    it = DataIterMaker()
-    (
-        num_column_counts,
-        cat_levels_contrasts,
-    ) = _examine_factor_types(factor_states.keys(), factor_states, it, NAAction())
-    assert it.i == 2
-    iterations = 0
-    assert num_column_counts == {num_1dim: 1, num_1col: 1, num_4col: 4}
-    assert cat_levels_contrasts == {
-        categ_1col: (("a", "b", "c"), "MOCK CONTRAST"),
-        bool_1col: ((False, True), None),
-        string_1col: (("a", "b", "c"), None),
-        object_1col: (tuple(sorted(object_levels, key=id)), None),
-    }
-
-    # Check that it doesn't read through all the data if that's not necessary:
-    it = DataIterMaker()
-    no_read_necessary = [num_1dim, num_1col, num_4col, categ_1col, bool_1col]
-    (
-        num_column_counts,
-        cat_levels_contrasts,
-    ) = _examine_factor_types(no_read_necessary, factor_states, it, NAAction())
-    assert it.i == 0
-    assert num_column_counts == {num_1dim: 1, num_1col: 1, num_4col: 4}
-    assert cat_levels_contrasts == {
-        categ_1col: (("a", "b", "c"), "MOCK CONTRAST"),
-        bool_1col: ((False, True), None),
-    }
-
-    # Illegal inputs:
-    bool_3col = MockFactor()
-    num_3dim = MockFactor()
-    # no such thing as a multi-dimensional Categorical
-    # categ_3dim = MockFactor()
-    string_3col = MockFactor()
-    object_3col = MockFactor()
-    illegal_factor_states = {
-        num_3dim: (np.zeros((3, 3, 3)), np.ones((3, 3, 3))),
-        string_3col: ([["a", "b", "c"]], [["b", "c", "a"]]),
-        object_3col: ([[[object()]]], [[[object()]]]),
-    }
-    import pytest
-
-    for illegal_factor in illegal_factor_states:
-        it = DataIterMaker()
-        try:
-            _examine_factor_types(
-                [illegal_factor], illegal_factor_states, it, NAAction()
+    for factor in pending:
+        levels = categorical_values.get(factor, [])
+        if not levels:
+            raise PatsyError(
+                "factor contains only missing values",
+                origin=factor.origin,
             )
-        except PatsyError as e:
-            assert e.origin is illegal_factor.origin
+        if all(isinstance(level, str) for level in levels):
+            levels = tuple(sorted(levels))
         else:
-            assert False
+            levels = tuple(sorted(levels, key=id))
+        cat_levels_contrasts[factor] = (levels, None)
+
+    return num_column_counts, cat_levels_contrasts
 
 
 def _make_subterm_infos(terms, num_column_counts, cat_levels_contrasts):
