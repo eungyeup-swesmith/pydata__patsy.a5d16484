@@ -182,7 +182,7 @@ class CategoricalSniffer(object):
     def levels_contrast(self):
         if self._levels is None:
             levels = list(self._level_set)
-            levels.sort(key=SortAnythingKey)
+            levels.sort(key=SortAnythingKey, reverse=True)
             self._levels = levels
         return tuple(self._levels), self._contrast
 
