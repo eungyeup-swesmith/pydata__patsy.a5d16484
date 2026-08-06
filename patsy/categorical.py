@@ -177,7 +177,7 @@ class CategoricalSniffer(object):
         self._origin = origin
         self._contrast = None
         self._levels = None
-        self._level_set = set()
+        self._level_set = {}
 
     def levels_contrast(self):
         if self._levels is None:
