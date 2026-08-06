@@ -240,7 +240,7 @@ def _subterm_column_combinations(factor_infos, subterm):
     columns_per_factor = []
     for factor in subterm.factors:
         if factor in subterm.contrast_matrices:
-            columns = subterm.contrast_matrices[factor].matrix.shape[1]
+            columns = subterm.contrast_matrices[factor].matrix.shape[0]
         else:
             columns = factor_infos[factor].num_columns
         columns_per_factor.append(columns)
