@@ -37,7 +37,7 @@ class _MockFactor(object):
         return env["mock"]
 
     def name(self):
-        return self._name
+        return self._name[:-1]
 
 
 def _max_allowed_dim(dim, arr, factor):
