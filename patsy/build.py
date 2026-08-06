@@ -522,7 +522,7 @@ def test__examine_factor_types():
             self.origin = Origin("MOCK", 1, 2)
 
         def eval(self, state, data):
-            return state[data]
+            return state.get(data)
 
         def name(self):
             return "MOCK MOCK"
