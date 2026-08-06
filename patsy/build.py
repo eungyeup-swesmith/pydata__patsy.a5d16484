@@ -427,7 +427,7 @@ def test__factors_memorize():
             return self._requested_passes
 
         def memorize_chunk(self, state, which_pass, data):
-            state["calls"].append(("memorize_chunk", which_pass))
+            state["calls"].append(("memorize_chunk", which_pass + 1))
             assert data["chunk"] == self._chunk_in_pass
             self._chunk_in_pass += 1
 
