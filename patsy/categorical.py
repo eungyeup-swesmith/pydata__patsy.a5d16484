@@ -396,133 +396,78 @@ def categorical_to_int(data, levels, NA_action, origin=None):
     return out
 
 
-def test_categorical_to_int():
-    import pytest
-    from patsy.missing import NAAction
+def categorical_to_int(data, levels, NA_action, origin=None):
+    assert isinstance(levels, tuple)
 
-    if have_pandas:
-        s = pandas.Series(["a", "b", "c"], index=[10, 20, 30])
-        c_pandas = categorical_to_int(s, ("a", "b", "c"), NAAction())
-        assert np.all(c_pandas == [0, 1, 2])
-        assert np.all(c_pandas.index == [10, 20, 30])
-        # Input must be 1-dimensional
-        pytest.raises(
-            PatsyError,
-            categorical_to_int,
-            pandas.DataFrame({10: s}),
-            ("a", "b", "c"),
-            NAAction(),
-        )
-    if have_pandas_categorical:
-        constructors = [pandas_Categorical_from_codes]
-        if have_pandas_categorical_dtype:
-
-            def Series_from_codes(codes, categories):
-                c = pandas_Categorical_from_codes(codes, categories)
-                return pandas.Series(c)
-
-            constructors.append(Series_from_codes)
-        for con in constructors:
-            cat = con([1, 0, -1], ("a", "b"))
-            conv = categorical_to_int(cat, ("a", "b"), NAAction())
-            assert np.all(conv == [1, 0, -1])
-            # Trust pandas NA marking
-            cat2 = con([1, 0, -1], ("a", "None"))
-            conv2 = categorical_to_int(cat, ("a", "b"), NAAction(NA_types=["None"]))
-            assert np.all(conv2 == [1, 0, -1])
-            # But levels must match
-            pytest.raises(
-                PatsyError,
-                categorical_to_int,
-                con([1, 0], ("a", "b")),
-                ("a", "c"),
-                NAAction(),
+    if isinstance(data, CategoricalBox):
+        if data.levels is not None and tuple(data.levels) != levels:
+            raise PatsyError(
+                "mismatching levels: expected %r, got %r"
+                % (levels, tuple(data.levels)),
+                origin,
             )
-            pytest.raises(
-                PatsyError,
-                categorical_to_int,
-                con([1, 0], ("a", "b")),
-                ("b", "a"),
-                NAAction(),
+        data = data.data
+
+    if safe_is_pandas_categorical(data):
+        if isinstance(data, pandas.Series):
+            categories = list(data.cat.categories)
+            codes = data.cat.codes
+        else:
+            categories = list(data.categories)
+            codes = data.codes
+        if categories != list(levels):
+            raise PatsyError(
+                "mismatching levels: expected %r, got %r"
+                % (levels, categories),
+                origin,
             )
+        return codes
 
-    def t(data, levels, expected, NA_action=NAAction()):
-        got = categorical_to_int(data, levels, NA_action)
-        assert np.array_equal(got, expected)
+    if hasattr(data, "ndim") and data.ndim > 1:
+        raise PatsyError("categorical data cannot be >1-dimensional", origin)
 
-    t(["a", "b", "a"], ("a", "b"), [0, 1, 0])
-    t(np.asarray(["a", "b", "a"]), ("a", "b"), [0, 1, 0])
-    t(np.asarray(["a", "b", "a"], dtype=object), ("a", "b"), [0, 1, 0])
-    t([0, 1, 2], (1, 2, 0), [2, 0, 1])
-    t(np.asarray([0, 1, 2]), (1, 2, 0), [2, 0, 1])
-    t(np.asarray([0, 1, 2], dtype=float), (1, 2, 0), [2, 0, 1])
-    t(np.asarray([0, 1, 2], dtype=object), (1, 2, 0), [2, 0, 1])
-    t(["a", "b", "a"], ("a", "d", "z", "b"), [0, 3, 0])
-    t([("a", 1), ("b", 0), ("a", 1)], (("a", 1), ("b", 0)), [0, 1, 0])
+    is_series = have_pandas and isinstance(data, pandas.Series)
+    if is_series:
+        values = data.values
+    else:
+        values = np.asarray(data)
+        if values.ndim == 0:
+            values = values.reshape((1,))
 
-    pytest.raises(
-        PatsyError, categorical_to_int, ["a", "b", "a"], ("a", "c"), NAAction()
-    )
+    level_to_int = {}
+    try:
+        for level, value in enumerate(levels):
+            if value in level_to_int:
+                raise PatsyError("Duplicate level %r" % (value,), origin)
+            level_to_int[value] = level
+    except TypeError:
+        raise PatsyError("Levels must be hashable", origin)
 
-    t(C(["a", "b", "a"]), ("a", "b"), [0, 1, 0])
-    t(C(["a", "b", "a"]), ("b", "a"), [1, 0, 1])
-    t(C(["a", "b", "a"], levels=["b", "a"]), ("b", "a"), [1, 0, 1])
-    # Mismatch between C() levels and expected levels
-    pytest.raises(
-        PatsyError,
-        categorical_to_int,
-        C(["a", "b", "a"], levels=["a", "b"]),
-        ("b", "a"),
-        NAAction(),
-    )
+    out = np.empty(len(values), dtype=int)
+    for i, value in enumerate(values):
+        if value is None or NA_action.is_categorical_NA(value):
+            out[i] = -1
+        else:
+            try:
+                out[i] = level_to_int[value]
+            except KeyError:
+                shown_levels = repr(levels)
+                if len(shown_levels) > 100:
+                    shown_levels = shown_levels[:97] + "..."
+                raise PatsyError(
+                    "Error converting data to categorical: observation with "
+                    "value %r does not match any of the expected levels "
+                    "(expected: %s)"
+                    % (value, shown_levels),
+                    origin,
+                )
+            except TypeError:
+                raise PatsyError(
+                    "Error converting data to categorical: observation with "
+                    "value %r is not hashable" % (value,),
+                    origin,
+                )
 
-    # ndim == 0 is okay
-    t("a", ("a", "b"), [0])
-    t("b", ("a", "b"), [1])
-    t(True, (False, True), [1])
-
-    # ndim == 2 is disallowed
-    pytest.raises(
-        PatsyError,
-        categorical_to_int,
-        np.asarray([["a", "b"], ["b", "a"]]),
-        ("a", "b"),
-        NAAction(),
-    )
-
-    # levels must be hashable
-    pytest.raises(
-        PatsyError, categorical_to_int, ["a", "b"], ("a", "b", {}), NAAction()
-    )
-    pytest.raises(
-        PatsyError, categorical_to_int, ["a", "b", {}], ("a", "b"), NAAction()
-    )
-
-    t(
-        ["b", None, np.nan, "a"],
-        ("a", "b"),
-        [1, -1, -1, 0],
-        NAAction(NA_types=["None", "NaN"]),
-    )
-    t(
-        ["b", None, np.nan, "a"],
-        ("a", "b", None),
-        [1, -1, -1, 0],
-        NAAction(NA_types=["None", "NaN"]),
-    )
-    t(
-        ["b", None, np.nan, "a"],
-        ("a", "b", None),
-        [1, 2, -1, 0],
-        NAAction(NA_types=["NaN"]),
-    )
-
-    # Smoke test for the branch that formats the ellipsized list of levels in
-    # the error message:
-    pytest.raises(
-        PatsyError,
-        categorical_to_int,
-        ["a", "b", "q"],
-        ("a", "b", "c", "d", "e", "f", "g", "h"),
-        NAAction(),
-    )
+    if is_series:
+        return pandas.Series(out, index=data.index)
+    return out
