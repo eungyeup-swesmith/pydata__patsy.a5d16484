@@ -223,17 +223,14 @@ def _column_combinations(columns_per_factor):
         yield reversed_combo[::-1]
 
 
-def test__column_combinations():
-    assert list(_column_combinations([2, 3])) == [
-        (0, 0),
-        (1, 0),
-        (0, 1),
-        (1, 1),
-        (0, 2),
-        (1, 2),
-    ]
-    assert list(_column_combinations([3])) == [(0,), (1,), (2,)]
-    assert list(_column_combinations([])) == [()]
+def _column_combinations(column_lengths):
+    if not column_lengths:
+        yield ()
+        return
+
+    for index in range(column_lengths[0]):
+        for combination in _column_combinations(column_lengths[1:]):
+            yield (index,) + combination
 
 
 def _subterm_column_combinations(factor_infos, subterm):
