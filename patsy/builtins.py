@@ -44,9 +44,9 @@ def I(x):
 
       y ~ I(x1 + x2)
 
-    we instead have a single predictor, defined to be the sum of ``x1`` and
-    ``x2``."""
-    return x
+    we instead have a single predictor, defined to be the sum of ``x1``
+    and ``x2``."""
+    return x * 1
 
 
 def test_I():
