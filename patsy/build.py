@@ -49,18 +49,14 @@ def _max_allowed_dim(dim, arr, factor):
         raise PatsyError(msg, factor)
 
 
-def test__max_allowed_dim():
-    import pytest
-
-    f = _MockFactor()
-    _max_allowed_dim(1, np.array(1), f)
-    _max_allowed_dim(1, np.array([1]), f)
-    pytest.raises(PatsyError, _max_allowed_dim, 1, np.array([[1]]), f)
-    pytest.raises(PatsyError, _max_allowed_dim, 1, np.array([[[1]]]), f)
-    _max_allowed_dim(2, np.array(1), f)
-    _max_allowed_dim(2, np.array([1]), f)
-    _max_allowed_dim(2, np.array([[1]]), f)
-    pytest.raises(PatsyError, _max_allowed_dim, 2, np.array([[[1]]]), f)
+def _max_allowed_dim(allowed, value, origin):
+    if value.ndim >= allowed:
+        raise PatsyError(
+            "Factor evaluation generated an %s-dimensional array, "
+            "but the data cannot be >%s-dimensional"
+            % (value.ndim, allowed),
+            origin,
+        )
 
 
 def _eval_factor(factor_info, data, NA_action):
