@@ -288,7 +288,9 @@ def _build_subterm(subterm, factor_infos, factor_values, out):
                         "can't build a design matrix containing missing values",
                         factor,
                     )
-                out[:, i] *= contrast.matrix[factor_values[factor], column_idx]
+                out[:, i] *= contrast.matrix[
+                    factor_values[factor] - 1, column_idx
+                ]
             else:
                 assert factor_infos[factor].type == "numerical"
                 assert (
