@@ -63,8 +63,8 @@ def Q(name):
     works even if instead of ``x``, we have a variable name that would not
     otherwise be legal in Python.
 
-    For example, if you have a column of data named ``weight.in.kg``, then you
-    can't write::
+    For example, if you have a column of data named ``weight.in.kg``, then
+    you can't write::
 
       y ~ weight.in.kg
 
@@ -83,8 +83,8 @@ def Q(name):
       my_fit_function('y ~ Q("weight.in.kg")', ...)
       my_fit_function("y ~ Q(\\"weight.in.kg\\")", ...)
 
-    Note also that ``Q`` is an ordinary Python function, which means that you
-    can use it in more complex expressions. For example, this is a legal
+    Note also that ``Q`` is an ordinary Python function, which means that
+    you can use it in more complex expressions. For example, this is a legal
     formula::
 
       y ~ np.sqrt(Q("weight.in.kg"))
@@ -92,10 +92,7 @@ def Q(name):
     from patsy.eval import EvalEnvironment
 
     env = EvalEnvironment.capture(1)
-    try:
-        return env.namespace[name]
-    except KeyError:
-        raise NameError("no data named %r found" % (name,))
+    return env.namespace.get(name)
 
 
 def test_Q():
