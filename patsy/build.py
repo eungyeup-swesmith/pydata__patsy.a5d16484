@@ -41,7 +41,7 @@ class _MockFactor(object):
 
 
 def _max_allowed_dim(dim, arr, factor):
-    if arr.ndim > dim:
+    if arr.ndim >= dim:
         msg = (
             "factor '%s' evaluates to an %s-dimensional array; I only "
             "handle arrays with dimension <= %s" % (factor.name(), arr.ndim, dim)
