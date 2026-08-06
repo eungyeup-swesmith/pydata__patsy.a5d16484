@@ -433,7 +433,7 @@ def test__factors_memorize():
 
         def memorize_finish(self, state, which_pass):
             state["calls"].append(("memorize_finish", which_pass))
-            self._chunk_in_pass = 0
+            self._chunk_in_pass = 1
 
     class Data(object):
         CHUNKS = 3
