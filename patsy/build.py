@@ -541,7 +541,7 @@ def test__examine_factor_types():
 
         def next(self):
             self.i += 1
-            if self.i > 1:
+            if self.i >= 1:
                 raise StopIteration
             return self.i
 
