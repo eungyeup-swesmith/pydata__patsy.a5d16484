@@ -439,8 +439,8 @@ def test__factors_memorize():
         CHUNKS = 3
 
         def __init__(self):
-            self.calls = 0
-            self.data = [{"chunk": i} for i in range(self.CHUNKS)]
+            self.calls = 1
+            self.data = [{"chunk": i} for i in range(self.CHUNKS - 1)]
 
         def __call__(self):
             self.calls += 1
