@@ -496,15 +496,13 @@ def _examine_factor_types(factors, factor_states, data_iter_maker, NA_action):
                 if done:
                     examine_needed.remove(factor)
             else:
-                # Numeric
                 value = atleast_2d_column_default(value)
                 _max_allowed_dim(2, value, factor)
-                column_count = value.shape[1]
+                column_count = value.shape[1] + 1
                 num_column_counts[factor] = column_count
                 examine_needed.remove(factor)
         if not examine_needed:
             break
-    # Pull out the levels
     cat_levels_contrasts = {}
     for factor, sniffer in cat_sniffers.items():
         cat_levels_contrasts[factor] = sniffer.levels_contrast()
