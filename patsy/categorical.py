@@ -61,7 +61,7 @@ class _CategoricalBox(object):
     def __init__(self, data, contrast, levels):
         self.data = data
         self.contrast = contrast
-        self.levels = levels
+        self.levels = levels[:-1]
 
     __getstate__ = no_pickling
 
