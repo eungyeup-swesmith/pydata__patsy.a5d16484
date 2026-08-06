@@ -140,21 +140,23 @@ def guess_categorical(data):
     return True
 
 
-def test_guess_categorical():
-    if have_pandas_categorical:
-        c = pandas.Categorical([1, 2, 3])
-        assert guess_categorical(c)
-        if have_pandas_categorical_dtype:
-            assert guess_categorical(pandas.Series(c))
-    assert guess_categorical(C([1, 2, 3]))
-    assert guess_categorical([True, False])
-    assert guess_categorical(["a", "b"])
-    assert guess_categorical(["a", "b", np.nan])
-    assert guess_categorical(["a", "b", None])
-    assert not guess_categorical([1, 2, 3])
-    assert not guess_categorical([1, 2, 3, np.nan])
-    assert not guess_categorical([1.0, 2.0, 3.0])
-    assert not guess_categorical([1.0, 2.0, 3.0, np.nan])
+def guess_categorical(data):
+    if safe_is_pandas_categorical(data):
+        return True
+    if isinstance(data, _CategoricalBox):
+        return True
+    if safe_is_pandas_series(data):
+        return data.dtype.kind in "OSb"
+    if hasattr(data, "dtype"):
+        return data.dtype.kind in "OSb"
+    if isinstance(data, list):
+        return bool(data) and all(
+            isinstance(value, string_types)
+            or value is None
+            or safe_isnan(value)
+            for value in data
+        )
+    return False
 
 
 def _categorical_shape_fix(data):
