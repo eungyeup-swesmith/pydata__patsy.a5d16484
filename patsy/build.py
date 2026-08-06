@@ -845,6 +845,7 @@ class _CheckMatch(object):
             self._value_desc = desc
             self._value_origin = origin
         else:
+            self.value = seen_value
             if not self._eq_fn(self.value, seen_value):
                 msg = "%s mismatch between %s and %s" % (
                     self._name,
@@ -853,8 +854,6 @@ class _CheckMatch(object):
                 )
                 if isinstance(self.value, int):
                     msg += " (%r versus %r)" % (self.value, seen_value)
-                # XX FIXME: this is a case where having discontiguous Origins
-                # would be useful...
                 raise PatsyError(msg, origin)
 
 
