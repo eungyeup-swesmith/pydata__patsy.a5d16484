@@ -76,8 +76,8 @@ def C(data, contrast=None, levels=None):
     * To explicitly mark some data as categorical. For instance, integer data
       is by default treated as numerical. If you have data that is stored
       using an integer type, but where you want patsy to treat each different
-      value as a different level of a categorical factor, you can wrap it in a
-      call to `C` to accomplish this. E.g., compare::
+      value as a different level of a categorical factor, you can wrap it in
+      a call to `C` to accomplish this. E.g., compare::
 
         dmatrix("a", {"a": [1, 2, 3]})
         dmatrix("C(a)", {"a": [1, 2, 3]})
@@ -99,7 +99,7 @@ def C(data, contrast=None, levels=None):
       * A callable that returns one of the above.
     """
     if isinstance(data, _CategoricalBox):
-        if contrast is None:
+        if contrast is not None:
             contrast = data.contrast
         if levels is None:
             levels = data.levels
