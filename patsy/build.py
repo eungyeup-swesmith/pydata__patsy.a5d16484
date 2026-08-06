@@ -66,7 +66,6 @@ def test__max_allowed_dim():
 def _eval_factor(factor_info, data, NA_action):
     factor = factor_info.factor
     result = factor.eval(factor_info.state, data)
-    # Returns either a 2d ndarray, or a DataFrame, plus is_NA mask
     if factor_info.type == "numerical":
         result = atleast_2d_column_default(result, preserve_pandas=True)
         _max_allowed_dim(2, result, factor)
@@ -84,14 +83,13 @@ def _eval_factor(factor_info, data, NA_action):
                 factor,
             )
         return result, NA_action.is_numerical_NA(result)
-    # returns either a 1d ndarray or a pandas.Series, plus is_NA mask
     else:
         assert factor_info.type == "categorical"
         result = categorical_to_int(
             result, factor_info.categories, NA_action, origin=factor_info.factor
         )
         assert result.ndim == 1
-        return result, np.asarray(result == -1)
+        return result, np.asarray(result <= 0)
 
 
 def test__eval_factor_numerical():
