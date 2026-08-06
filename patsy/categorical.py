@@ -189,21 +189,15 @@ class CategoricalSniffer(object):
     def sniff(self, data):
         if hasattr(data, "contrast"):
             self._contrast = data.contrast
-        # returns a bool: are we confident that we found all the levels?
         if isinstance(data, _CategoricalBox):
             if data.levels is not None:
                 self._levels = tuple(data.levels)
                 return True
             else:
-                # unbox and fall through
                 data = data.data
         if safe_is_pandas_categorical(data):
-            # pandas.Categorical has its own NA detection, so don't try to
-            # second-guess it.
             self._levels = tuple(pandas_Categorical_categories(data))
             return True
-        # fastpath to avoid doing an item-by-item iteration over boolean
-        # arrays, as requested by #44
         if hasattr(data, "dtype") and safe_issubdtype(data.dtype, np.bool_):
             self._level_set = set([True, False])
             return True
@@ -214,7 +208,7 @@ class CategoricalSniffer(object):
             if self._NA_action.is_categorical_NA(value):
                 continue
             if value is True or value is False:
-                self._level_set.update([True, False])
+                self._level_set.add(value)
             else:
                 try:
                     self._level_set.add(value)
@@ -224,8 +218,6 @@ class CategoricalSniffer(object):
                         "all items must be hashable",
                         self._origin,
                     )
-        # If everything we've seen is boolean, assume that everything else
-        # would be too. Otherwise we need to keep looking.
         return self._level_set == set([True, False])
 
     __getstate__ = no_pickling
