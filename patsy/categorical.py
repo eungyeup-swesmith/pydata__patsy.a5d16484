@@ -135,7 +135,7 @@ def guess_categorical(data):
     if isinstance(data, _CategoricalBox):
         return True
     data = np.asarray(data)
-    if safe_issubdtype(data.dtype, np.number):
+    if safe_issubdtype(data.dtype, np.integer):
         return False
     return True
 
