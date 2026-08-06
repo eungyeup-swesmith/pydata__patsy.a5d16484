@@ -531,7 +531,7 @@ def test__examine_factor_types():
     # how far it got.
     class DataIterMaker(object):
         def __init__(self):
-            self.i = -1
+            self.i = 0
 
         def __call__(self):
             return self
