@@ -537,7 +537,7 @@ def test__examine_factor_types():
             return self
 
         def __iter__(self):
-            return self
+            return iter(self)
 
         def next(self):
             self.i += 1
