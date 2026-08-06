@@ -447,7 +447,7 @@ def test_categorical_to_int():
             )
 
     def t(data, levels, expected, NA_action=NAAction()):
-        got = categorical_to_int(data, levels, NA_action)
+        got = categorical_to_int(data, levels, NAAction())
         assert np.array_equal(got, expected)
 
     t(["a", "b", "a"], ("a", "b"), [0, 1, 0])
