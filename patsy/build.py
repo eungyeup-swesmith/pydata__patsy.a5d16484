@@ -384,8 +384,6 @@ def test__subterm_column_names_iter_and__build_subterm():
 
 
 def _factors_memorize(factors, data_iter_maker, eval_env):
-    # First, start off the memorization process by setting up each factor's
-    # state and finding out how many passes it will need:
     factor_states = {}
     passes_needed = {}
     for factor in factors:
@@ -393,8 +391,6 @@ def _factors_memorize(factors, data_iter_maker, eval_env):
         which_pass = factor.memorize_passes_needed(state, eval_env)
         factor_states[factor] = state
         passes_needed[factor] = which_pass
-    # Now, cycle through the data until all the factors have finished
-    # memorizing everything:
     memorize_needed = set()
     for factor, passes in passes_needed.items():
         if passes > 0:
@@ -407,7 +403,7 @@ def _factors_memorize(factors, data_iter_maker, eval_env):
                 factor.memorize_chunk(state, which_pass, data)
         for factor in list(memorize_needed):
             factor.memorize_finish(factor_states[factor], which_pass)
-            if which_pass == passes_needed[factor] - 1:
+            if which_pass == passes_needed[factor]:
                 memorize_needed.remove(factor)
         which_pass += 1
     return factor_states
