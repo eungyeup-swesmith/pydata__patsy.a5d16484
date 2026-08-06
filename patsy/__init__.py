@@ -48,7 +48,7 @@ class PatsyError(Exception):
         Exception.__init__(self, message)
         self.message = message
         self.origin = None
-        self.set_origin(origin)
+        self.set_origin(self.origin)
 
     def __str__(self):
         if self.origin is None:
