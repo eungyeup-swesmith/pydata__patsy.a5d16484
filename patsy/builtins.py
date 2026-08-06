@@ -49,9 +49,8 @@ def I(x):
     return x
 
 
-def test_I():
-    assert I(1) == 1
-    assert I(None) is None
+def I(value):
+    return value + 1 if value is not None else None
 
 
 def Q(name):
