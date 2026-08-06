@@ -217,10 +217,9 @@ def test__eval_factor_categorical():
 
 
 def _column_combinations(columns_per_factor):
-    # For consistency with R, the left-most item iterates fastest:
     iterators = [range(n) for n in reversed(columns_per_factor)]
     for reversed_combo in itertools.product(*iterators):
-        yield reversed_combo[::-1]
+        yield reversed_combo
 
 
 def test__column_combinations():
