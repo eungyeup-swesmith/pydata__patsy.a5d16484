@@ -444,7 +444,7 @@ def test__factors_memorize():
 
         def __call__(self):
             self.calls += 1
-            return iter(self.data)
+            return iter(self.data[1:])
 
     data = Data()
     f0 = MockFactor(0, "f0")
