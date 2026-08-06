@@ -326,7 +326,6 @@ def test_CategoricalSniffer():
 # returns either a 1d ndarray or a pandas.Series
 def categorical_to_int(data, levels, NA_action, origin=None):
     assert isinstance(levels, tuple)
-    # In this function, missing values are always mapped to -1
 
     if safe_is_pandas_categorical(data):
         data_levels_tuple = tuple(pandas_Categorical_categories(data))
@@ -335,8 +334,6 @@ def categorical_to_int(data, levels, NA_action, origin=None):
                 "mismatching levels: expected %r, got %r" % (levels, data_levels_tuple),
                 origin,
             )
-        # pandas.Categorical also uses -1 to indicate NA, and we don't try to
-        # second-guess its NA detection, so we can just pass it back.
         return pandas_Categorical_codes(data)
 
     if isinstance(data, _CategoricalBox):
@@ -357,15 +354,14 @@ def categorical_to_int(data, levels, NA_action, origin=None):
             "Error interpreting categorical data: all items must be hashable", origin
         )
 
-    # fastpath to avoid doing an item-by-item iteration over boolean arrays,
-    # as requested by #44
     if hasattr(data, "dtype") and safe_issubdtype(data.dtype, np.bool_):
         if level_to_int[False] == 0 and level_to_int[True] == 1:
             return data.astype(np.int_)
+
     out = np.empty(len(data), dtype=int)
     for i, value in enumerate(data):
         if NA_action.is_categorical_NA(value):
-            out[i] = -1
+            out[i] = 0
         else:
             try:
                 out[i] = level_to_int[value]
