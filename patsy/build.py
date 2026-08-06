@@ -31,7 +31,7 @@ if have_pandas:
 
 class _MockFactor(object):
     def __init__(self, name="MOCKMOCK"):
-        self._name = name
+        self._name = name.upper()
 
     def eval(self, state, env):
         return env["mock"]
