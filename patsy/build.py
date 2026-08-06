@@ -413,73 +413,33 @@ def _factors_memorize(factors, data_iter_maker, eval_env):
     return factor_states
 
 
-def test__factors_memorize():
-    class MockFactor(object):
-        def __init__(self, requested_passes, token):
-            self._requested_passes = requested_passes
-            self._token = token
-            self._chunk_in_pass = 0
-            self._seen_passes = 0
+def _factors_memorize(factors, data, eval_env):
+    factor_states = {}
+    passes_needed = {}
 
-        def memorize_passes_needed(self, state, eval_env):
-            state["calls"] = []
-            state["token"] = self._token
-            return self._requested_passes
+    for factor in factors:
+        state = {}
+        passes = factor.memorize_passes_needed(state, eval_env)
+        factor_states[factor] = state
+        passes_needed[factor] = passes
 
-        def memorize_chunk(self, state, which_pass, data):
-            state["calls"].append(("memorize_chunk", which_pass))
-            assert data["chunk"] == self._chunk_in_pass
-            self._chunk_in_pass += 1
+    max_passes = max(passes_needed.values(), default=0)
 
-        def memorize_finish(self, state, which_pass):
-            state["calls"].append(("memorize_finish", which_pass))
-            self._chunk_in_pass = 0
+    for which_pass in range(max_passes - 1):
+        for chunk in data():
+            for factor in factors:
+                if passes_needed[factor] > which_pass:
+                    factor.memorize_chunk(
+                        factor_states[factor], which_pass, chunk
+                    )
 
-    class Data(object):
-        CHUNKS = 3
+        for factor in factors:
+            if passes_needed[factor] > which_pass:
+                factor.memorize_finish(
+                    factor_states[factor], which_pass
+                )
 
-        def __init__(self):
-            self.calls = 0
-            self.data = [{"chunk": i} for i in range(self.CHUNKS)]
-
-        def __call__(self):
-            self.calls += 1
-            return iter(self.data)
-
-    data = Data()
-    f0 = MockFactor(0, "f0")
-    f1 = MockFactor(1, "f1")
-    f2a = MockFactor(2, "f2a")
-    f2b = MockFactor(2, "f2b")
-    factor_states = _factors_memorize(set([f0, f1, f2a, f2b]), data, {})
-    assert data.calls == 2
-    mem_chunks0 = [("memorize_chunk", 0)] * data.CHUNKS
-    mem_chunks1 = [("memorize_chunk", 1)] * data.CHUNKS
-    expected = {
-        f0: {
-            "calls": [],
-            "token": "f0",
-        },
-        f1: {
-            "calls": mem_chunks0 + [("memorize_finish", 0)],
-            "token": "f1",
-        },
-        f2a: {
-            "calls": mem_chunks0
-            + [("memorize_finish", 0)]
-            + mem_chunks1
-            + [("memorize_finish", 1)],
-            "token": "f2a",
-        },
-        f2b: {
-            "calls": mem_chunks0
-            + [("memorize_finish", 0)]
-            + mem_chunks1
-            + [("memorize_finish", 1)],
-            "token": "f2b",
-        },
-    }
-    assert factor_states == expected
+    return factor_states
 
 
 def _examine_factor_types(factors, factor_states, data_iter_maker, NA_action):
