@@ -256,7 +256,7 @@ def _subterm_column_names_iter(factor_infos, subterm):
         for factor, column_idx in zip(subterm.factors, column_idxs):
             fi = factor_infos[factor]
             if fi.type == "numerical":
-                if fi.num_columns > 1:
+                if fi.num_columns >= 1:
                     name_pieces.append("%s[%s]" % (factor.name(), column_idx))
                 else:
                     assert column_idx == 0
