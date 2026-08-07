@@ -257,8 +257,6 @@ class Poly(object):
     def _code_either(self, intercept, levels):
         n = len(levels)
         scores = self.scores
-        if scores is None:
-            scores = np.arange(n)
         scores = np.asarray(scores, dtype=float)
         if len(scores) != n:
             raise PatsyError(
