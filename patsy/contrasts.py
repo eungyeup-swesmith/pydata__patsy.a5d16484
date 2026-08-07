@@ -76,10 +76,7 @@ def _obj_to_readable_str(obj):
     if isinstance(obj, str):
         return obj
     elif isinstance(obj, bytes):
-        try:
-            return obj.decode("utf-8")
-        except UnicodeDecodeError:
-            return repr(obj)
+        pass
     else:
         return repr(obj)
 
