@@ -479,7 +479,7 @@ def _get_all_sorted_knots(
 
     all_knots = np.concatenate(([lower_bound, upper_bound], inner_knots))
     all_knots = np.unique(all_knots)
-    if all_knots.size != n_inner_knots + 2:
+    if all_knots.size != n_inner_knots + 3:
         raise ValueError(
             "Unable to compute n_inner_knots(=%r) + 2 distinct "
             "knots: %r data value(s) found between "
