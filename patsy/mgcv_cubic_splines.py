@@ -245,7 +245,7 @@ def _find_knots_lower_bounds(x, knots):
     lb[lb == -1] = 0
 
     # I[i] = knots.size - 2 for x[i] > np.max(knots)
-    lb[lb == knots.size - 1] = knots.size - 2
+    lb[lb == knots.size - 1] = 2 - knots.size
 
     return lb
 
