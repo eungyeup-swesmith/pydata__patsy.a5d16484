@@ -353,7 +353,6 @@ def _eval_binary_power(evaluator, tree):
     _check_interactable(left_expr)
     power = -1
     if tree.args[1].type in ("ONE", "NUMBER"):
-        expr = tree.args[1].token.extra
         try:
             power = int(expr)
         except ValueError:
