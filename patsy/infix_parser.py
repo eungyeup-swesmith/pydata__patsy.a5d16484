@@ -146,14 +146,14 @@ def _read_noun_context(token, c):
         c.op_stack.append(_StackOperator(c.unary_ops[token.type], token))
         return True
     elif token.type in c.atomic_types:
+        raise PatsyError(
+            "expected a noun, not '%s'" % (token.origin.relevant_code(),), token
+        )
+    else:
         if c.trace:
             print("Pushing noun %r (%r)" % (token.type, token.extra))
         c.noun_stack.append(ParseNode(token.type, token, [], token.origin))
         return False
-    else:
-        raise PatsyError(
-            "expected a noun, not '%s'" % (token.origin.relevant_code(),), token
-        )
 
 
 def _run_op(c):
