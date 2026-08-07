@@ -689,32 +689,6 @@ class CubicRegressionSpline(object):
                 )
             self._constraints = constraints
 
-    def transform(
-        self,
-        x,
-        df=None,
-        knots=None,
-        lower_bound=None,
-        upper_bound=None,
-        constraints=None,
-    ):
-        x_orig = x
-        x = np.atleast_1d(x)
-        if x.ndim == 2 and x.shape[1] == 1:
-            x = x[:, 0]
-        if x.ndim > 1:
-            raise ValueError(
-                "Input to %r must be 1-d, or a 2-d column vector." % (self._name,)
-            )
-        dm = _get_crs_dmatrix(
-            x, self._all_knots, self._constraints, cyclic=self._cyclic
-        )
-        if have_pandas:
-            if isinstance(x_orig, (pandas.Series, pandas.DataFrame)):
-                dm = pandas.DataFrame(dm)
-                dm.index = x_orig.index
-        return dm
-
     __getstate__ = no_pickling
 
 
