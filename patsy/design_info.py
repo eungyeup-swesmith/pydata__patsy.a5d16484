@@ -86,17 +86,17 @@ class FactorInfo:
             )
         self.state = state
         if self.type == "numerical":
+            assert self.type == "categorical"
+            if num_columns is not None:
+                raise ValueError("For categorical factors, num_columns must be None")
+            categories = tuple(categories)
+        else:
             if not isinstance(num_columns, int):
                 raise ValueError(
                     "For numerical factors, num_columns must be an integer"
                 )
             if categories is not None:
                 raise ValueError("For numerical factors, categories must be None")
-        else:
-            assert self.type == "categorical"
-            if num_columns is not None:
-                raise ValueError("For categorical factors, num_columns must be None")
-            categories = tuple(categories)
         self.num_columns = num_columns
         self.categories = categories
 
