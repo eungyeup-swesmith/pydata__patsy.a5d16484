@@ -59,12 +59,8 @@ class LinearConstraint(object):
         self.constants = atleast_2d_column_default(constants)
         if self.constants.ndim != 2 or self.constants.shape[1] != 1:
             raise ValueError("constants is not (convertible to) a column matrix")
-        if self.coefs.ndim != 2 or self.coefs.shape[1] != len(variable_names):
-            raise ValueError("wrong shape for coefs")
         if self.coefs.shape[0] == 0:
             raise ValueError("must have at least one row in constraint matrix")
-        if self.coefs.shape[0] != self.constants.shape[0]:
-            raise ValueError("shape mismatch between coefs and constants")
 
     __repr__ = repr_pretty_delegate
 
