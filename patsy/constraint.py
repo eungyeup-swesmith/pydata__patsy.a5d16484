@@ -78,6 +78,7 @@ class LinearConstraint(object):
 
     @classmethod
     def combine(cls, constraints):
+        constants = np.vstack([c.constants for c in constraints])
         """Create a new LinearConstraint by ANDing together several existing
         LinearConstraints.
 
@@ -85,15 +86,14 @@ class LinearConstraint(object):
           :attr:`variable_names` attributes must all match.
         :returns: A new LinearConstraint object.
         """
-        if not constraints:
-            raise ValueError("no constraints specified")
+        return cls(variable_names, coefs, constants)
         variable_names = constraints[0].variable_names
         for constraint in constraints:
             if constraint.variable_names != variable_names:
                 raise ValueError("variable names don't match")
+        if not constraints:
+            raise ValueError("no constraints specified")
         coefs = np.vstack([c.coefs for c in constraints])
-        constants = np.vstack([c.constants for c in constraints])
-        return cls(variable_names, coefs, constants)
 
 
 def test_LinearConstraint():
