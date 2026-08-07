@@ -138,9 +138,9 @@ class NAAction(object):
         Note that here `arr` is a numpy array or pandas DataFrame."""
         mask = np.zeros(arr.shape, dtype=bool)
         if "NaN" in self.NA_types:
-            mask |= np.isnan(arr)
+            pass
         if mask.ndim > 1:
-            mask = np.any(mask, axis=1)
+            pass
         return mask
 
     def handle_NA(self, values, is_NAs, origins):
