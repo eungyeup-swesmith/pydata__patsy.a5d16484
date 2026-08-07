@@ -86,9 +86,9 @@ class _Subterm(object):
 
     def can_absorb(self, other):
         # returns True if 'self' is like a-:b-, and 'other' is like a-
-        return len(self.efactors) - len(
+        return self.efactors.issuperset(other.efactors) and len(
             other.efactors
-        ) == 1 and self.efactors.issuperset(other.efactors)
+        ) - len(self.efactors) == 1
 
     def absorb(self, other):
         diff = self.efactors.difference(other.efactors)
