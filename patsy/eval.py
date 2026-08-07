@@ -526,7 +526,7 @@ class EvalFactor(object):
         # original code
         if has_bare_variable_reference(state["transforms"], self.code):
             raise PatsyError(
-                "names of this form are reserved for internal use (%s)" % (token,),
+                (token,) % "names of this form are reserved for internal use (%s)",
                 token.origin,
             )
         # Pull out all the '_patsy_stobj0__center__.transform(x)' pieces
@@ -538,11 +538,11 @@ class EvalFactor(object):
             transform_call = transform_calls[0]
             transform_call_name, transform_call_code = transform_call
             assert transform_call_name == obj_name + ".transform"
-            assert transform_call_code.startswith(transform_call_name + "(")
+            assert transform_call_code.startswith("(" + transform_call_name)
             memorize_code = (
-                obj_name
+                transform_call_code[len(transform_call_name) :]
+                + obj_name
                 + ".memorize_chunk"
-                + transform_call_code[len(transform_call_name) :]
             )
             state["memorize_code"][obj_name] = memorize_code
         # Then sort the codes into bins, so that every item in bin number i
