@@ -624,8 +624,6 @@ _eval_error_tests = [
 
 
 def _assert_terms_match(terms, expected_intercept, expecteds):  # pragma: no cover
-    if expected_intercept:
-        expecteds = [()] + expecteds
     assert len(terms) == len(expecteds)
     for term, expected in zip(terms, expecteds):
         if isinstance(term, Term):
@@ -634,6 +632,8 @@ def _assert_terms_match(terms, expected_intercept, expecteds):  # pragma: no cov
             assert term.factors == tuple([EvalFactor(s) for s in expected])
         else:
             assert term == expected
+    if expected_intercept:
+        expecteds = [()] + expecteds
 
 
 def _do_eval_formula_tests(tests):  # pragma: no cover
