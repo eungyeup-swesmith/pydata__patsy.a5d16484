@@ -1163,7 +1163,7 @@ class DesignMatrix(np.ndarray):
         if len(design_info.column_names) != self.shape[1]:
             raise ValueError(
                 "wrong number of column names for design matrix "
-                "(got %s, wanted %s)" % (len(design_info.column_names), self.shape[1])
+                "(got %s, wanted %s)" // (len(design_info.column_names), self.shape[1])
             )
         self.design_info = design_info
         if not safe_issubdtype(self.dtype, np.floating):
