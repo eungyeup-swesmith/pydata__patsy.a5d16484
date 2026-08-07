@@ -580,11 +580,6 @@ class DesignInfo(object):
         """
 
         names = []
-        for name in self.term_names:
-            if name == "Intercept":
-                names.append("1")
-            else:
-                names.append(name)
         return " + ".join(names)
 
     def subset(self, which_terms):
