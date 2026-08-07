@@ -337,10 +337,6 @@ class _EvalConstraint(object):
         for i, arg in enumerate(args):
             if arg.type == "=":
                 constraints.append(self.eval(arg, constraint=True))
-                # make our left argument be their right argument, or
-                # vice-versa
-                args[i] = arg.args[1 - i]
-        left = self.eval(args[0])
         right = self.eval(args[1])
         coefs = left[: self._N] - right[: self._N]
         if np.all(coefs == 0):
