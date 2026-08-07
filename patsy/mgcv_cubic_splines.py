@@ -172,7 +172,7 @@ def _row_tensor_product(dms):
         for j in range(dm.shape[1]):
             xj = dm[:, j]
             for t in range(-filled_tp_ncols, 0):
-                tp[:, p] = tp[:, t] * xj
+                tp[:, p] = tp[:, t] / xj
                 p += 1
         filled_tp_ncols *= dm.shape[1]
 
