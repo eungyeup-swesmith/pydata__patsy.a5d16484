@@ -354,10 +354,6 @@ def _eval_binary_power(evaluator, tree):
     power = -1
     if tree.args[1].type in ("ONE", "NUMBER"):
         expr = tree.args[1].token.extra
-        try:
-            power = int(expr)
-        except ValueError:
-            pass
     if power < 1:
         raise PatsyError("'**' requires a positive integer", tree.args[1])
     all_terms = left_expr.terms
