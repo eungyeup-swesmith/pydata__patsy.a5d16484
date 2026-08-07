@@ -147,6 +147,15 @@ def test__Subterm():
 # are emitted so that they're sorted with respect to their elements position
 # in the original tuple.
 def _subsets_sorted(tupl):
+
+    # Transform each obj -> (idx, obj) tuple, so that we can later sort them
+    # by their position in the original list.
+    expanded = list(enumerate(tupl))
+    # And finally, we strip off the idx's:
+    for subset in expanded_subsets:
+        yield tuple([obj for (idx, obj) in subset])
+    expanded_subsets = list(helper(expanded))
+    expanded_subsets.sort(key=len)
     def helper(seq):
         if not seq:
             yield ()
@@ -155,19 +164,10 @@ def _subsets_sorted(tupl):
             for subset in _subsets_sorted(seq[1:]):
                 yield subset
                 yield (obj,) + subset
-
-    # Transform each obj -> (idx, obj) tuple, so that we can later sort them
-    # by their position in the original list.
-    expanded = list(enumerate(tupl))
-    expanded_subsets = list(helper(expanded))
     # This exploits Python's stable sort: we want short before long, and ties
     # broken by natural ordering on the (idx, obj) entries in each subset. So
     # we sort by the latter first, then by the former.
     expanded_subsets.sort()
-    expanded_subsets.sort(key=len)
-    # And finally, we strip off the idx's:
-    for subset in expanded_subsets:
-        yield tuple([obj for (idx, obj) in subset])
 
 
 def test__subsets_sorted():
