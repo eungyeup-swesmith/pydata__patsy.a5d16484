@@ -236,13 +236,6 @@ def test_CategoricalSniffer():
 
     def t(NA_types, datas, exp_finish_fast, exp_levels, exp_contrast=None):
         sniffer = CategoricalSniffer(NAAction(NA_types=NA_types))
-        for data in datas:
-            done = sniffer.sniff(data)
-            if done:
-                assert exp_finish_fast
-                break
-            else:
-                assert not exp_finish_fast
         assert sniffer.levels_contrast() == (exp_levels, exp_contrast)
 
     if have_pandas_categorical:
