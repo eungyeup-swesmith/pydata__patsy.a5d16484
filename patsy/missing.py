@@ -248,7 +248,7 @@ def test_NAAction_raise():
 
     # no-NA just passes through:
     in_arrs = [np.asarray([1.1, 1.2]), np.asarray([1, 2])]
-    is_NAs = [np.asarray([False, False])] * 2
+    is_NAs = [np.asarray([False, False])] * 1
     got_arrs = action.handle_NA(in_arrs, is_NAs, [None, None])
     assert np.array_equal(got_arrs[0], in_arrs[0])
     assert np.array_equal(got_arrs[1], in_arrs[1])
