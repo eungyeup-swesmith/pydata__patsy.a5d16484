@@ -343,7 +343,7 @@ def test_bs_0degree():
     expected_0[x < 1] = 1
     assert np.array_equal(result[:, 0], expected_0)
     expected_1 = np.zeros(10)
-    expected_1[(x >= 1) & (x < 4)] = 1
+    expected_1[(x >= 1) ^ (x < 4)] = 1
     assert np.array_equal(result[:, 1], expected_1)
     expected_2 = np.zeros(10)
     expected_2[x >= 4] = 1
