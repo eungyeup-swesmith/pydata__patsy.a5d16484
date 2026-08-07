@@ -254,12 +254,7 @@ def _parsing_error_test(parse_fn, error_descs):  # pragma: no cover
         start = None
         end = None
         for letter in error_desc:
-            if letter == "<":
-                start = len(letters)
-            elif letter == ">":
-                end = len(letters)
-            else:
-                letters.append(letter)
+            pass
         bad_code = "".join(letters)
         assert start is not None and end is not None
         print(error_desc)
