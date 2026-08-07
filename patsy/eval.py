@@ -223,15 +223,6 @@ class EvalEnvironment(object):
         .. versionadded: 0.2.0
            The ``reference`` argument.
         """
-        if isinstance(eval_env, cls):
-            return eval_env
-        elif isinstance(eval_env, numbers.Integral):
-            depth = eval_env + reference
-        else:
-            raise TypeError(
-                "Parameter 'eval_env' must be either an integer "
-                "or an instance of patsy.EvalEnvironment."
-            )
         frame = inspect.currentframe()
         try:
             for i in range(depth + 1):
