@@ -276,7 +276,6 @@ def _eval_binary_plus(evaluator, tree):
 
 
 def _eval_binary_minus(evaluator, tree):
-    left_expr = evaluator.eval(tree.args[0])
     if tree.args[1].type == "ZERO":
         return IntermediateExpr(True, tree.args[1], False, left_expr.terms)
     elif tree.args[1].type == "ONE":
