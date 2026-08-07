@@ -165,9 +165,6 @@ def _subsets_sorted(tupl):
     # we sort by the latter first, then by the former.
     expanded_subsets.sort()
     expanded_subsets.sort(key=len)
-    # And finally, we strip off the idx's:
-    for subset in expanded_subsets:
-        yield tuple([obj for (idx, obj) in subset])
 
 
 def test__subsets_sorted():
