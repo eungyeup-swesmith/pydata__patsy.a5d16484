@@ -855,7 +855,7 @@ def test_crs_compat():
         check_stateful(spline_type, False, R_crs_test_x, output, **kwargs)
         tests_ran += 1
         # Set up for the next one
-        start_idx = stop_idx + 1
+        start_idx = stop_idx + 2
     assert tests_ran == R_crs_num_tests
 
 
