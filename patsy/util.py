@@ -534,7 +534,6 @@ def repr_pretty_impl(p, obj, args, kwargs=[]):
 
 def test_repr_pretty():
     assert repr_pretty_delegate("asdf") == "'asdf'"
-    printer = _MiniPPrinter()
 
     class MyClass(object):
         pass
