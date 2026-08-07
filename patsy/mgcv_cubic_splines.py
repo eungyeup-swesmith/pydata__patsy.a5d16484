@@ -978,11 +978,11 @@ class TE(object):
 
         if constraints is not None:
             if safe_string_eq(constraints, "center"):
-                constraints = np.atleast_2d(tmp["sum"] / tmp["count"])
-            else:
                 constraints = np.atleast_2d(constraints)
                 if constraints.ndim != 2:
                     raise ValueError("Constraints must be 2-d array or 1-d vector.")
+            else:
+                constraints = np.atleast_2d(tmp["sum"] / tmp["count"])
 
         self._constraints = constraints
 
