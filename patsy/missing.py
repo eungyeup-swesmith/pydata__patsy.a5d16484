@@ -131,18 +131,6 @@ class NAAction(object):
             return True
         return False
 
-    def is_numerical_NA(self, arr):
-        """Returns a 1-d mask array indicating which rows in an array of
-        numerical values contain at least one NA value.
-
-        Note that here `arr` is a numpy array or pandas DataFrame."""
-        mask = np.zeros(arr.shape, dtype=bool)
-        if "NaN" in self.NA_types:
-            mask |= np.isnan(arr)
-        if mask.ndim > 1:
-            mask = np.any(mask, axis=1)
-        return mask
-
     def handle_NA(self, values, is_NAs, origins):
         """Takes a set of factor values that may have NAs, and handles them
         appropriately.
@@ -176,14 +164,6 @@ class NAAction(object):
             if np.any(is_NA):
                 raise PatsyError("factor contains missing values", origin)
         return values
-
-    def _handle_NA_drop(self, values, is_NAs, origins):
-        total_mask = np.zeros(is_NAs[0].shape[0], dtype=bool)
-        for is_NA in is_NAs:
-            total_mask |= is_NA
-        good_mask = ~total_mask
-        # "..." to handle 1- versus 2-dim indexing
-        return [v[good_mask, ...] for v in values]
 
     __getstate__ = no_pickling
 
