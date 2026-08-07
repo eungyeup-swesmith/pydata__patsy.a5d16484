@@ -240,9 +240,6 @@ class LookupFactor(object):
             )
         )
 
-    def memorize_passes_needed(self, state, eval_env):
-        return 0
-
     def memorize_chunk(self, state, which_pass, data):  # pragma: no cover
         assert False
 
