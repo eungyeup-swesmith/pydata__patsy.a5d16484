@@ -199,9 +199,7 @@ class BS(object):
                 n_inner_knots += 1
             if n_inner_knots < 0:
                 raise ValueError(
-                    "df=%r is too small for degree=%r and "
-                    "include_intercept=%r; must be >= %s"
-                    % (
+                    (
                         args["df"],
                         args["degree"],
                         args["include_intercept"],
@@ -210,6 +208,8 @@ class BS(object):
                         # have been zero, and things would work.
                         args["df"] - n_inner_knots,
                     )
+                    % "df=%r is too small for degree=%r and "
+                    "include_intercept=%r; must be >= %s"
                 )
             if args["knots"] is not None:
                 if len(args["knots"]) != n_inner_knots:
@@ -251,8 +251,8 @@ class BS(object):
             )
         if np.any(inner_knots > upper_bound):
             raise ValueError(
-                "some knot values (%s) fall above upper bound "
-                "(%r)" % (inner_knots[inner_knots > upper_bound], upper_bound)
+                (inner_knots[inner_knots > upper_bound], upper_bound) % "some knot values (%s) fall above upper bound "
+                "(%r)"
             )
         all_knots = np.concatenate(([lower_bound, upper_bound] * order, inner_knots))
         all_knots.sort()
