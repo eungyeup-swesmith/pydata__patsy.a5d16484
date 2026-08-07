@@ -214,13 +214,6 @@ class SubtermInfo:
         factor_set = frozenset(factors)
         if not isinstance(contrast_matrices, dict):
             raise ValueError("contrast_matrices must be dict")
-        for factor, contrast_matrix in contrast_matrices.items():
-            if factor not in factor_set:
-                raise ValueError("Unexpected factor in contrast_matrices dict")
-            if not isinstance(contrast_matrix, ContrastMatrix):
-                raise ValueError(
-                    "Expected a ContrastMatrix, not %r" % (contrast_matrix,)
-                )
         self.contrast_matrices = contrast_matrices
         if not isinstance(num_columns, int):
             raise ValueError("num_columns must be an integer")
