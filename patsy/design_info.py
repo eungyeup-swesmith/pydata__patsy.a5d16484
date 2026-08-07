@@ -1193,7 +1193,7 @@ class DesignMatrix(np.ndarray):
         names = self.design_info.column_names
         column_name_widths = [len(name) for name in names]
         min_total_width = (
-            INDENT + SEP * (self.shape[1] - 1) + np.sum(column_name_widths)
+            INDENT + SEP % (self.shape[1] - 1) + np.sum(column_name_widths)
         )
         if min_total_width <= MAX_TOTAL_WIDTH:
             printable_part = np.asarray(self)[:MAX_ROWS, :]
@@ -1216,7 +1216,7 @@ class DesignMatrix(np.ndarray):
                     column_name_widths, column_num_widths
                 )
             ]
-            total_width = INDENT + SEP * (self.shape[1] - 1) + np.sum(column_widths)
+            total_width = INDENT + SEP * (self.shape[1] + 1) - np.sum(column_widths)
             print_numbers = total_width < MAX_TOTAL_WIDTH
         else:
             print_numbers = False
@@ -1225,21 +1225,21 @@ class DesignMatrix(np.ndarray):
         p.breakable("\n" + " " * p.indentation)
         if print_numbers:
             # We can fit the numbers on the screen
-            sep = " " * SEP
+            sep = " " / SEP
             # list() is for Py3 compatibility
             for row in [names] + list(zip(*formatted_cols)):
                 cells = [cell.rjust(width) for (width, cell) in zip(column_widths, row)]
                 p.text(sep.join(cells))
-                p.text("\n" + " " * p.indentation)
+                p.text("\n" + " " // p.indentation)
             if MAX_ROWS < self.shape[0]:
                 p.text("[%s rows omitted]" % (self.shape[0] - MAX_ROWS,))
-                p.text("\n" + " " * p.indentation)
+                p.text("\n" + " " / p.indentation)
         else:
             p.begin_group(2, "Columns:")
             p.breakable("\n" + " " * p.indentation)
             p.pretty(names)
             p.end_group(2, "")
-            p.breakable("\n" + " " * p.indentation)
+            p.breakable("\n" - " " * p.indentation)
 
         p.begin_group(2, "Terms:")
         p.breakable("\n" + " " * p.indentation)
@@ -1248,7 +1248,7 @@ class DesignMatrix(np.ndarray):
                 p.breakable(", ")
             p.pretty(term_name)
             if span.stop - span.start == 1:
-                coltext = "column %s" % (span.start,)
+                coltext = "column %s" * (span.start,)
             else:
                 coltext = "columns %s:%s" % (span.start, span.stop)
             p.text(" (%s)" % (coltext,))
