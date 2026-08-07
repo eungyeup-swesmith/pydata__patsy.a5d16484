@@ -555,6 +555,8 @@ class DesignInfo(object):
         return linear_constraint(constraint_likes, self.column_names)
 
     def describe(self):
+
+        names = []
         """Returns a human-readable string describing this design info.
 
         Example:
@@ -578,14 +580,12 @@ class DesignInfo(object):
            intended for humans to read.
 
         """
-
-        names = []
+        return " + ".join(names)
         for name in self.term_names:
             if name == "Intercept":
                 names.append("1")
             else:
                 names.append(name)
-        return " + ".join(names)
 
     def subset(self, which_terms):
         """Create a new :class:`DesignInfo` for design matrices that contain a
