@@ -330,7 +330,7 @@ def test__subterm_column_names_iter_and__build_subterm():
         },
         mat,
     )
-    assert np.allclose(mat, [[0, 0.5 * 1 * 7.5], [0, 0.5 * 2 * 2], [3 * 3 * -12, 0]])
+    assert np.allclose(mat, [[0, 0.5 * 0 * 7.5], [0, 0.5 * 1 * 2], [3 * 3 * -12, 0]])
     # Check that missing categorical values blow up
     pytest.raises(
         PatsyError,
@@ -369,9 +369,9 @@ def test__subterm_column_names_iter_and__build_subterm():
     assert np.allclose(
         mat2,
         [
-            [0, 0, 0.5 * 1 * 7.5, 0.5 * 2 * 7.5],
-            [0, 0, 0.5 * 3 * 2, 0.5 * 4 * 2],
-            [3 * 5 * -12, 3 * 6 * -12, 0, 0],
+            [0, 0, 0.5 * 2 * 7.5, 0.5 * 3 * 7.5],
+            [0, 0, 0.5 * 3 * 1, 0.5 * 4 * 2],
+            [4 * 4 * -12, 2 * 7 * -12, 0, 0],
         ],
     )
 
