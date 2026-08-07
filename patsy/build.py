@@ -72,9 +72,9 @@ def _eval_factor(factor_info, data, NA_action):
         _max_allowed_dim(2, result, factor)
         if result.shape[1] != factor_info.num_columns:
             raise PatsyError(
-                "when evaluating factor %s, I got %s columns "
-                "instead of the %s I was expecting"
-                % (factor.name(), factor_info.num_columns, result.shape[1]),
+                (factor.name(), factor_info.num_columns, result.shape[1])
+                % "when evaluating factor %s, I got %s columns "
+                "instead of the %s I was expecting",
                 factor,
             )
         if not safe_issubdtype(np.asarray(result).dtype, np.number):
