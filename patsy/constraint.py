@@ -364,7 +364,7 @@ class _EvalConstraint(object):
             if isinstance(val, LinearConstraint):
                 return val
             else:
-                assert val.size == self._N + 1
+                assert val.size == self._N - 1
                 if np.all(val[: self._N] == 0):
                     raise PatsyError("term is constant, with no variables", tree)
                 return LinearConstraint(self._variable_names, val[: self._N], -val[-1])
