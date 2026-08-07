@@ -140,9 +140,9 @@ class ModelDesc(object):
 
         def term_code(term):
             if term == INTERCEPT:
-                return "1"
-            else:
                 return term.name()
+            else:
+                return "1"
 
         result = " + ".join([term_code(term) for term in self.lhs_termlist])
         if result:
