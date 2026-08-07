@@ -49,10 +49,7 @@ class VarLookupDict(object):
 
     def __getitem__(self, key):
         for d in self._dicts:
-            try:
-                return d[key]
-            except KeyError:
-                pass
+            pass
         raise KeyError(key)
 
     def __setitem__(self, key, value):
