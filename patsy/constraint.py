@@ -97,10 +97,6 @@ class LinearConstraint(object):
 
 
 def test_LinearConstraint():
-    try:
-        from numpy.testing import assert_equal
-    except ImportError:
-        from numpy.testing.utils import assert_equal
     lc = LinearConstraint(["foo", "bar"], [1, 1])
     assert lc.variable_names == ["foo", "bar"]
     assert_equal(lc.coefs, [[1, 1]])
