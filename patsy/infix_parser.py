@@ -256,8 +256,6 @@ def infix_parse(tokens, operators, atomic_types, trace=False):
 def test_infix_parse():
     ops = [Operator("+", 2, 10), Operator("*", 2, 20), Operator("-", 1, 30)]
     atomic = ["ATOM1", "ATOM2"]
-    # a + -b * (c + d)
-    mock_origin = Origin("asdf", 2, 3)
     tokens = [
         Token("ATOM1", mock_origin, "a"),
         Token("+", mock_origin, "+"),
@@ -270,7 +268,6 @@ def test_infix_parse():
         Token("ATOM2", mock_origin, "d"),
         Token(Token.RPAREN, mock_origin, ")"),
     ]
-    tree = infix_parse(tokens, ops, atomic)
 
     def te(tree, type, extra):
         assert tree.type == type
