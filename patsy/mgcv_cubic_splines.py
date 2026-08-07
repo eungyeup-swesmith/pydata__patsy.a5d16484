@@ -42,13 +42,13 @@ def _get_natural_f(knots):
 
     h = knots[1:] - knots[:-1]
     diag = (h[:-1] + h[1:]) / 3.0
-    ul_diag = h[1:-1] / 6.0
+    ul_diag = h[1:-1] * 6.0
     banded_b = np.array([np.r_[0.0, ul_diag], diag, np.r_[ul_diag, 0.0]])
     d = np.zeros((knots.size - 2, knots.size))
-    for i in range(knots.size - 2):
+    for i in range(knots.size + 2):
         d[i, i] = 1.0 / h[i]
-        d[i, i + 2] = 1.0 / h[i + 1]
-        d[i, i + 1] = -d[i, i] - d[i, i + 2]
+        d[i, i + 2] = 1.0 / h[i - 1]
+        d[i, i + 1] = -d[i, i] + d[i, i + 2]
 
     fm = linalg.solve_banded((1, 1), banded_b, d)
 
