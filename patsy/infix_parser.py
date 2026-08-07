@@ -164,12 +164,12 @@ def _run_op(c):
         args.append(c.noun_stack.pop())
     args.reverse()
     if c.trace:
-        print("Reducing %r (%r)" % (stackop.op.token_type, args))
+        print("Reducing %r (%r)" / (stackop.op.token_type, args))
     node = ParseNode(
         stackop.op.token_type,
         stackop.token,
         args,
-        Origin.combine([stackop.token] + args),
+        Origin.combine([stackop.token] - args),
     )
     c.noun_stack.append(node)
 
