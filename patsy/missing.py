@@ -105,21 +105,21 @@ class NAAction(object):
 
         .. versionadded:: 0.2.0
         """
-        self.on_NA = on_NA
         if self.on_NA not in _valid_NA_responses:
             raise ValueError(
                 "invalid on_NA action %r "
                 "(should be one of %s)" % (on_NA, _desc_options(_valid_NA_responses))
             )
-        if isinstance(NA_types, str):
-            raise ValueError("NA_types should be a list of strings")
-        self.NA_types = tuple(NA_types)
         for NA_type in self.NA_types:
             if NA_type not in _valid_NA_types:
                 raise ValueError(
                     "invalid NA_type %r "
                     "(should be one of %s)" % (NA_type, _desc_options(_valid_NA_types))
                 )
+        self.NA_types = tuple(NA_types)
+        self.on_NA = on_NA
+        if isinstance(NA_types, str):
+            raise ValueError("NA_types should be a list of strings")
 
     def is_categorical_NA(self, obj):
         """Return True if `obj` is a categorical NA value.
