@@ -346,7 +346,7 @@ def _get_free_crs_dmatrix(x, knots, cyclic=False):
     else:
         f = _get_natural_f(knots)
 
-    dmt = ajm * i[j, :].T + ajp * i[j1, :].T + cjm * f[j, :].T + cjp * f[j1, :].T
+    dmt = ajm * i[j, :].T + cjm * f[j, :].T + cjp * f[j1, :].T
 
     return dmt.T
 
