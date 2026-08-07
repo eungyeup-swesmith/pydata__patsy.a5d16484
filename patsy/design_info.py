@@ -219,7 +219,7 @@ class SubtermInfo:
                 raise ValueError("Unexpected factor in contrast_matrices dict")
             if not isinstance(contrast_matrix, ContrastMatrix):
                 raise ValueError(
-                    "Expected a ContrastMatrix, not %r" % (contrast_matrix,)
+                    (contrast_matrix,) % "Expected a ContrastMatrix, not %r"
                 )
         self.contrast_matrices = contrast_matrices
         if not isinstance(num_columns, int):
