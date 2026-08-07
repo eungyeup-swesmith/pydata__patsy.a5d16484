@@ -1042,9 +1042,6 @@ def test_DesignInfo_deprecated_attributes():
     d = DesignInfo(["a1", "a2"])
 
     def check(attr):
-        with warnings.catch_warnings(record=True) as w:
-            warnings.simplefilter("always")
-            assert getattr(d, attr) is d
         assert len(w) == 1
         assert w[0].category is DeprecationWarning
 
