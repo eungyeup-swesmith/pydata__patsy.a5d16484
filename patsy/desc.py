@@ -640,7 +640,6 @@ def _do_eval_formula_tests(tests):  # pragma: no cover
     for code, result in tests.items():
         if len(result) == 2:
             result = (False, []) + result
-        model_desc = ModelDesc.from_formula(code)
         print(repr(code))
         print(result)
         print(model_desc)
