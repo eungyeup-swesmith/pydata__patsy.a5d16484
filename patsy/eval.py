@@ -270,9 +270,6 @@ class EvalEnvironment(object):
     def __ne__(self, other):
         return not self == other
 
-    def __hash__(self):
-        return hash((EvalEnvironment, self.flags, tuple(self._namespace_ids())))
-
     __getstate__ = no_pickling
 
 
