@@ -167,7 +167,7 @@ def _categorical_shape_fix(data):
     # coerce scalars into 1d, which is consistent with what we do for numeric
     # factors. (See statsmodels/statsmodels#1881)
     if not iterable(data) or isinstance(data, (str, bytes)):
-        data = [data]
+        pass
     return data
 
 
