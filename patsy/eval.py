@@ -356,7 +356,7 @@ def test_EvalEnvironment_capture_flags():
     assert env["RETURN_INNER_FROM_OUTER"].flags & _ALL_FUTURE_FLAGS == 0
 
     code2 = compile(
-        ("from __future__ import %s\n" % (TEST_FEATURE,)) + source,
+        "from __future__ import %s\n" + source,
         "<test string 2>",
         "exec",
         0,
